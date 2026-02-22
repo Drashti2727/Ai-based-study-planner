@@ -28,7 +28,7 @@ const PlanList: React.FC<PlanListProps> = ({ plans, onSelectPlan }) => {
         const progress = plan.tasks.length ? Math.round((completedTasks / plan.tasks.length) * 100) : 0;
 
         return (
-          <div 
+          <div
             key={plan.id}
             onClick={() => onSelectPlan(plan)}
             style={{ animationDelay: `${idx * 100}ms` }}
@@ -45,7 +45,7 @@ const PlanList: React.FC<PlanListProps> = ({ plans, onSelectPlan }) => {
                   AI Planned
                 </span>
                 <div className="text-slate-300 hover:text-rose-500 transition-colors">
-                   <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" />
                 </div>
               </div>
 
@@ -61,13 +61,13 @@ const PlanList: React.FC<PlanListProps> = ({ plans, onSelectPlan }) => {
                   Exam: {new Date(plan.targetDate).toLocaleDateString()}
                 </div>
                 <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm font-semibold">
-                   <div className="w-8 h-8 rounded-full bg-white/50 dark:bg-slate-800/50 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-white/50 dark:bg-slate-800/50 flex items-center justify-center">
                     <Clock className="w-4 h-4" />
                   </div>
                   {plan.dailyHours}h Effort/Day
                 </div>
                 <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm font-semibold">
-                   <div className="w-8 h-8 rounded-full bg-white/50 dark:bg-slate-800/50 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-white/50 dark:bg-slate-800/50 flex items-center justify-center">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   {completedTasks} of {plan.tasks.length} Modules
@@ -80,17 +80,29 @@ const PlanList: React.FC<PlanListProps> = ({ plans, onSelectPlan }) => {
                   <span>{progress}%</span>
                 </div>
                 <div className="h-3 w-full bg-white/30 dark:bg-white/5 rounded-full overflow-hidden border border-white/10">
-                  <div 
+                  <div
                     className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-1000 ease-out"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
 
-              <div className="mt-8 flex items-center justify-between text-indigo-600 dark:text-indigo-400 font-bold text-sm">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity">Resume Learning</span>
-                <div className="p-2 glass rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-all">
-                  <ChevronRight className="w-5 h-5" />
+              <div className="mt-8 flex items-center justify-between">
+                <div className="flex -space-x-2">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 bg-slate-200 dark:bg-slate-700 flex items-center justify-center overflow-hidden">
+                      <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=user${i + idx}`} alt="avatar" className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                  <div className="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white">
+                    +12
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity translate-x-2 group-hover:translate-x-0 duration-300">Resume</span>
+                  <div className="p-2 glass rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 group-hover:rotate-45">
+                    <ChevronRight className="w-5 h-5" />
+                  </div>
                 </div>
               </div>
             </div>

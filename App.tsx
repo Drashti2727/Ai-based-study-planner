@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Bell, 
+import {
+  Bell,
   Menu,
   Moon,
   Sun
@@ -17,6 +17,7 @@ import LandingPage from './components/LandingPage';
 import AuthForm from './components/AuthForm';
 import Progress from './components/Progress';
 import Settings from './components/Settings';
+import Chatbot from './components/Chatbot'; // Added Chatbot
 import { generateStudyPlan } from './services/geminiService';
 
 type ViewState = 'landing' | 'auth' | 'app';
@@ -29,13 +30,14 @@ const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
-  
+
   // Persistent Stores
   const [plans, setPlans] = useState<StudyPlan[]>(() => {
     const saved = localStorage.getItem('study_plans');
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [loading, setLoading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [notifications, setNotifications] = useState<string[]>([]);
   const [showSidebar, setShowSidebar] = useState(true);
@@ -67,9 +69,14 @@ const App: React.FC = () => {
   // --- Authentication Logic ---
 
   const handleLogin = async (email: string, password: string): Promise<boolean> => {
+    setLoading(true);
+    // Simulate network latency
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
     const registry: any[] = JSON.parse(localStorage.getItem('edumind_user_registry') || '[]');
     const matched = registry.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
-    
+
+    setLoading(false);
     if (matched) {
       const { password: _, ...userProfile } = matched;
       setUser(userProfile as User);
@@ -83,8 +90,15 @@ const App: React.FC = () => {
   };
 
   const handleRegister = async (role: Role, email: string, name: string, password: string): Promise<boolean> => {
+    setLoading(true);
+    // Simulate network latency
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
     const registry: any[] = JSON.parse(localStorage.getItem('edumind_user_registry') || '[]');
-    if (registry.some(u => u.email.toLowerCase() === email.toLowerCase())) return false;
+    if (registry.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+      setLoading(false);
+      return false;
+    }
 
     const newUser = {
       id: Math.random().toString(36).substr(2, 9),
@@ -98,11 +112,12 @@ const App: React.FC = () => {
 
     registry.push(newUser);
     localStorage.setItem('edumind_user_registry', JSON.stringify(registry));
-    
+
     // Auto Login after registration
     const { password: _, ...userProfile } = newUser;
     setUser(userProfile as User);
     localStorage.setItem('edumind_current_session', JSON.stringify(userProfile));
+    setLoading(false);
     setViewState('app');
     setActiveTab(role === 'admin' ? 'admin' : 'dashboard');
     addNotification(`Account created for ${name}`);
@@ -127,10 +142,17 @@ const App: React.FC = () => {
   };
 
   const handleGeneratePlan = async (input: PlanGenerationInput) => {
+    console.log("[EduMind AI] Starting plan generation for:", input.subject);
     setIsGenerating(true);
     try {
       const generated = await generateStudyPlan(input);
-      const newPlan: StudyPlan & { ownerId?: string } = {
+      console.log("[EduMind AI] Plan generation complete. AI returned:", generated);
+
+      if (!generated.tasks || generated.tasks.length === 0) {
+        throw new Error("AI returned an empty list of tasks. Please try providing a more detailed syllabus or check your internet connection.");
+      }
+
+      const newPlan: StudyPlan = {
         id: Math.random().toString(36).substr(2, 9),
         subject: generated.subject || input.subject,
         targetDate: generated.targetDate || input.examDate,
@@ -142,9 +164,19 @@ const App: React.FC = () => {
       setPlans(prev => [newPlan as StudyPlan, ...prev]);
       setActiveTab('my-plans');
       addNotification(`Syllabus analyzed! Plan ready.`);
-    } catch (error) {
-      console.error(error);
-      alert("AI Generation failed. Check API key and logs.");
+    } catch (error: any) {
+      console.error("[EduMind AI] Generation failed:", error);
+
+      let errorMessage = error.message || "Unknown error";
+
+      // Handle Quota/Rate Limit specifically for a better UX
+      if (errorMessage.includes("RESOURCE_EXHAUSTED")) {
+        errorMessage = "The AI is currently busy (Rate Limit Reached). Please wait about 30-60 seconds and try again. This is a limit of the free API tier.";
+      } else if (errorMessage.includes("404")) {
+        errorMessage = "Model not found. Please ensure you are using a supported Gemini model.";
+      }
+
+      alert(`AI Generation Status: ${errorMessage}`);
     } finally {
       setIsGenerating(false);
     }
@@ -155,7 +187,7 @@ const App: React.FC = () => {
       if (plan.id !== planId) return plan;
       return {
         ...plan,
-        tasks: plan.tasks.map(task => 
+        tasks: plan.tasks.map(task =>
           task.id === taskId ? { ...task, completed: !task.completed } : task
         )
       };
@@ -178,16 +210,16 @@ const App: React.FC = () => {
   }
 
   const renderContent = () => {
-    const userPlans = plans; // In real implementation, filter by user ID
+    const userPlans = plans.filter(p => !p.ownerId || p.ownerId === user?.id);
 
     // If a plan is selected, show detail view
     if (selectedPlanId) {
       const selectedPlan = userPlans.find(p => p.id === selectedPlanId);
       if (selectedPlan) {
         return (
-          <PlanView 
-            plan={selectedPlan} 
-            onBack={() => setSelectedPlanId(null)} 
+          <PlanView
+            plan={selectedPlan}
+            onBack={() => setSelectedPlanId(null)}
             onToggleTask={(taskId) => handleToggleTask(selectedPlanId, taskId)}
           />
         );
@@ -197,14 +229,15 @@ const App: React.FC = () => {
     switch (activeTab) {
       case 'dashboard': return <Dashboard plans={userPlans} />;
       case 'new-plan': return <PlanCreator onGenerate={handleGeneratePlan} isGenerating={isGenerating} />;
-      case 'my-plans': 
+      case 'chat': return user ? <Chatbot user={user} /> : null; // Added chat case
+      case 'my-plans':
         return (
-          <PlanList 
-            plans={userPlans} 
-            onSelectPlan={(p) => setSelectedPlanId(p.id)} 
+          <PlanList
+            plans={userPlans}
+            onSelectPlan={(p) => setSelectedPlanId(p.id)}
           />
         );
-      case 'progress': return <Progress plans={userPlans} />;
+      case 'progress': return <Progress plans={userPlans} user={user} />;
       case 'settings': return user ? <Settings user={user} theme={theme} onThemeToggle={toggleTheme} onReset={clearAllData} /> : null;
       case 'admin': return <AdminPanel plans={plans} />;
       default: return <Dashboard plans={userPlans} />;
@@ -214,14 +247,14 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen flex text-slate-900 dark:text-slate-100 transition-colors duration-500">
       {showSidebar && user && (
-        <Sidebar 
-          user={user} 
-          activeTab={activeTab} 
+        <Sidebar
+          user={user}
+          activeTab={activeTab}
           setActiveTab={(tab) => {
             setActiveTab(tab);
             setSelectedPlanId(null);
             if (window.innerWidth < 1024) setShowSidebar(false);
-          }} 
+          }}
           onLogout={handleLogout}
         />
       )}

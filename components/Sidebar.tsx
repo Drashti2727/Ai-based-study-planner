@@ -1,14 +1,15 @@
 
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Calendar, 
-  Settings, 
-  LogOut, 
-  PlusCircle, 
-  ShieldCheck, 
+import {
+  LayoutDashboard,
+  Calendar,
+  Settings,
+  LogOut,
+  PlusCircle,
+  ShieldCheck,
   BookOpen,
-  BarChart3
+  BarChart3,
+  MessageSquare // Added MessageSquare
 } from 'lucide-react';
 import { User } from '../types';
 
@@ -22,6 +23,7 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ user, activeTab, setActiveTab, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, role: 'user' },
+    { id: 'chat', label: 'Solve Problems', icon: MessageSquare, role: 'user' }, // Added Chat
     { id: 'new-plan', label: 'New Plan', icon: PlusCircle, role: 'user' },
     { id: 'my-plans', label: 'My Plans', icon: BookOpen, role: 'user' },
     { id: 'progress', label: 'Progress', icon: BarChart3, role: 'user' },
@@ -45,16 +47,20 @@ const Sidebar: React.FC<SidebarProps> = ({ user, activeTab, setActiveTab, onLogo
 
       <nav className="flex-1 px-5 space-y-3 py-6 no-scrollbar overflow-y-auto">
         {menuItems
-          .filter(item => user.role === 'admin' || item.role === 'user')
+          .filter(item => {
+            if (user.role === 'admin') {
+              return item.role === 'admin' || (item.role === 'user' && item.id !== 'new-plan' && item.id !== 'my-plans');
+            }
+            return item.role === 'user';
+          })
           .map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-4 px-5 py-4 rounded-[1.5rem] transition-all duration-500 group relative ${
-                activeTab === item.id 
-                  ? 'bg-indigo-600 text-white shadow-2xl shadow-indigo-100 dark:shadow-none' 
-                  : 'text-slate-500 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60 hover:text-indigo-600 dark:hover:text-indigo-400'
-              }`}
+              className={`w-full flex items-center gap-4 px-5 py-4 rounded-[1.5rem] transition-all duration-500 group relative ${activeTab === item.id
+                ? 'bg-indigo-600 text-white shadow-2xl shadow-indigo-100 dark:shadow-none'
+                : 'text-slate-500 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60 hover:text-indigo-600 dark:hover:text-indigo-400'
+                }`}
             >
               <item.icon className={`w-5 h-5 transition-transform duration-500 group-hover:scale-110 ${activeTab === item.id ? 'scale-110' : ''}`} />
               <span className="text-sm font-black tracking-tight">{item.label}</span>
@@ -68,9 +74,9 @@ const Sidebar: React.FC<SidebarProps> = ({ user, activeTab, setActiveTab, onLogo
       <div className="p-6 border-t border-white/20 dark:border-white/10 m-2 glass rounded-[2.5rem] bg-white/20">
         <div className="flex items-center gap-4 px-2 py-3 mb-4">
           <div className="relative">
-            <img 
-              src={user.avatar} 
-              alt={user.name} 
+            <img
+              src={user.avatar}
+              alt={user.name}
               className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-slate-800 border-2 border-white/80 dark:border-slate-700 object-cover shadow-lg"
             />
             <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full" />
@@ -80,7 +86,7 @@ const Sidebar: React.FC<SidebarProps> = ({ user, activeTab, setActiveTab, onLogo
             <p className="text-[9px] text-slate-500 uppercase font-black tracking-[0.2em]">{user.role}</p>
           </div>
         </div>
-        <button 
+        <button
           onClick={onLogout}
           className="w-full flex items-center justify-center gap-3 px-5 py-4 rounded-2xl text-rose-500 bg-rose-500/5 hover:bg-rose-500 hover:text-white transition-all duration-500 font-black text-xs uppercase tracking-widest"
         >

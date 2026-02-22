@@ -1,12 +1,12 @@
 
 import React, { useState } from 'react';
-import { 
-  GraduationCap, 
-  Mail, 
-  Lock, 
-  User as UserIcon, 
-  Shield, 
-  ArrowRight, 
+import {
+  GraduationCap,
+  Mail,
+  Lock,
+  User as UserIcon,
+  Shield,
+  ArrowRight,
   ChevronLeft,
   Eye,
   EyeOff,
@@ -61,15 +61,15 @@ const AuthForm: React.FC<AuthFormProps> = ({ onLogin, onRegister, onBack }) => {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative">
       <div className="max-w-xl w-full glass rounded-[3rem] shadow-2xl overflow-hidden border border-white/30 dark:border-white/10 animate-in fade-in zoom-in duration-500">
-        
+
         <div className="p-8 pb-4 text-center">
-          <button 
+          <button
             onClick={onBack}
             className="absolute top-8 left-8 p-2 hover:bg-white/20 rounded-full transition-colors text-slate-500 dark:text-slate-400"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
-          
+
           <div className="w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center mx-auto mb-6 shadow-xl shadow-indigo-200 dark:shadow-none rotate-3">
             <GraduationCap className="w-12 h-12 text-white" />
           </div>
@@ -84,24 +84,22 @@ const AuthForm: React.FC<AuthFormProps> = ({ onLogin, onRegister, onBack }) => {
         {!isLogin && (
           <div className="px-8 pt-4">
             <div className="flex p-1 bg-slate-200/50 dark:bg-slate-800/50 rounded-2xl border border-white/20">
-              <button 
+              <button
                 onClick={() => setRole('user')}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${
-                  role === 'user' 
-                    ? 'bg-white dark:bg-slate-700 shadow-lg text-indigo-600 dark:text-indigo-400' 
+                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${role === 'user'
+                    ? 'bg-white dark:bg-slate-700 shadow-lg text-indigo-600 dark:text-indigo-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
-                }`}
+                  }`}
               >
                 <UserIcon className="w-4 h-4" />
                 Student
               </button>
-              <button 
+              <button
                 onClick={() => setRole('admin')}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${
-                  role === 'admin' 
-                    ? 'bg-white dark:bg-slate-700 shadow-lg text-emerald-600 dark:text-emerald-400' 
+                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${role === 'admin'
+                    ? 'bg-white dark:bg-slate-700 shadow-lg text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
-                }`}
+                  }`}
               >
                 <Shield className="w-4 h-4" />
                 Admin
@@ -121,8 +119,8 @@ const AuthForm: React.FC<AuthFormProps> = ({ onLogin, onRegister, onBack }) => {
           {!isLogin && (
             <div className="relative group">
               <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-              <input 
-                type="text" 
+              <input
+                type="text"
                 placeholder="Full Name"
                 className={inputClass}
                 value={name}
@@ -134,8 +132,8 @@ const AuthForm: React.FC<AuthFormProps> = ({ onLogin, onRegister, onBack }) => {
 
           <div className="relative group">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-            <input 
-              type="email" 
+            <input
+              type="email"
               required
               placeholder="Email Address"
               className={inputClass}
@@ -146,15 +144,15 @@ const AuthForm: React.FC<AuthFormProps> = ({ onLogin, onRegister, onBack }) => {
 
           <div className="relative group">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-            <input 
-              type={showPassword ? "text" : "password"} 
+            <input
+              type={showPassword ? "text" : "password"}
               required
               placeholder="Password"
               className={inputClass}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <button 
+            <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
@@ -163,17 +161,26 @@ const AuthForm: React.FC<AuthFormProps> = ({ onLogin, onRegister, onBack }) => {
             </button>
           </div>
 
-          <button 
+          <button
             type="submit"
             disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 text-white font-black py-5 rounded-[2rem] shadow-2xl shadow-indigo-200 dark:shadow-none transition-all flex items-center justify-center gap-3 active:scale-[0.98]"
+            className={`w-full bg-gradient-to-r from-indigo-600 to-violet-700 hover:from-indigo-700 hover:to-violet-800 disabled:opacity-50 text-white font-black py-5 rounded-[2rem] shadow-2xl transition-all flex items-center justify-center gap-3 active:scale-[0.98] ${loading ? 'cursor-wait animate-pulse' : ''}`}
           >
-            {loading ? 'Processing...' : (isLogin ? 'Sign In Now' : 'Create Account')}
-            <ArrowRight className="w-6 h-6" />
+            {loading ? (
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
+                Processing...
+              </div>
+            ) : (
+              <>
+                {isLogin ? 'Sign In Now' : 'Create Account'}
+                <ArrowRight className="w-6 h-6" />
+              </>
+            )}
           </button>
 
           <div className="pt-4 text-center">
-            <button 
+            <button
               type="button"
               onClick={() => {
                 setIsLogin(!isLogin);

@@ -7,9 +7,10 @@ export interface User {
   email: string;
   role: Role;
   avatar: string;
+  joins: string;
 }
 
-export interface StudyTask {
+export interface Task {
   id: string;
   day: number;
   topic: string;
@@ -23,23 +24,28 @@ export interface StudyPlan {
   subject: string;
   targetDate: string;
   dailyHours: number;
-  tasks: StudyTask[];
+  tasks: Task[];
   createdAt: string;
+  ownerId?: string;
 }
 
-export interface AuthState {
-  user: User | null;
-  isAuthenticated: boolean;
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  timestamp: string;
 }
 
 export interface PlanGenerationInput {
   subject: string;
-  syllabus: string;
   examDate: string;
   dailyStudyHours: number;
-  learningStyle: 'visual' | 'reading' | 'practical';
+  currentLevel: string;
+  specificTopics?: string;
   fileData?: {
     base64: string;
     mimeType: string;
   };
+  syllabus?: string;
+  learningStyle?: string;
 }
